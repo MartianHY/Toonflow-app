@@ -15,9 +15,10 @@ COPY . .
 # ACT: 保留工作区与依赖以兼容运行时动态加载；需要缩减镜像时再拆分构建阶段。
 RUN bun install --frozen-lockfile
 
+# COPY preserves source modes; the runtime user must own source and generated files.
 RUN bun run build:server \
     && mkdir -p data/workspaces/myProject \
-    && chown -R bun:bun data
+    && chown -R bun:bun /app
 
 ENV NODE_ENV=production
 ENV TOONFLOW_DATA_DIR=/app/data

@@ -71,24 +71,33 @@ make docker IMAGE_TAG=20261201-1 BUN_IMAGE=harbor.netnic.cn/ai-hub/bun:1.4.5
 image:
   repository: harbor.netnic.cn/ai-hub/toonflow
   tag: "20261201-1"
+	pullPolicy: IfNotPresent
 persistence:
   enabled: true
   size: 20Gi
-  storageClass: ""
-# 私有镜像仓库按需填写：
-# imagePullSecrets:
-#   - name: registry-credentials
+  storageClass: "openebs-lvm"
+imagePullSecrets:
+  - name: harbor-secret
+
+robot$aihub
+HVrpi5IWldvLgl1tx0uomHmwzx9NtiOp
+
+kubectl create secret docker-registry harbor-secret \
+  --docker-server=harbor.netnic.cn \
+  --docker-username='robot$aihub' \
+  --docker-password='HVrpi5IWldvLgl1tx0uomHmwzx9NtiOp' \
+  -n toonflow
 ```
 
 `storageClass: ""` 使用集群默认 StorageClass；指定类名可选择存储；`"-"` 渲染为空 storageClassName，用于预先准备的静态卷。默认申请 ReadWriteOnce。若使用现有 PVC，请填写 `persistence.existingClaim`，该 PVC 必须在同一命名空间中，尺寸和访问模式由其自身决定。
 
 ```bash
-helm lint charts/toonflow --strict -f toonflowValues.yaml
+helm lint charts/toonflow --strict -f values.yaml
 renderDirectory=$(mktemp -d /tmp/codex-toonflow-helm-XXXXXX)
 helm template tf charts/toonflow -n toonflow -f toonflowValues.yaml > "$renderDirectory/rendered.yaml"
 # 检查模板后清理：rm -rf "$renderDirectory"
 helm upgrade --install tf charts/toonflow -n toonflow \
-  -f toonflowValues.yaml --wait --timeout 15m
+  -f values.yaml --wait --timeout 15m
 kubectl get pods,pvc,svc -n toonflow
 kubectl port-forward -n toonflow svc/tf-toonflow 3000:3000
 ```
