@@ -32,6 +32,8 @@
 
 ## 使用与开发
 
+- [Helm 部署指南](./helmDeployment.md)：Kubernetes 部署、持久化、入口与升级。
+
 - [使用教程](https://qcn7xdsqgc4z.feishu.cn/docx/RXFqdgR2Xo0dXZxGfd0cZCGgnwf)：日常操作与创作流程。
 - [开发与扩展指南](./development.md)：源码运行、插件扩展、桌面打包和更新发布。
 - [Android 说明](../apps/mobile/readme.md)：ARM64 APK、本地运行、设备互联与构建。

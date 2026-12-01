@@ -32,3 +32,6 @@ apps/updateServer/build
 **/*.keychain-db
 .DS_Store
 Thumbs.db
+
+# Local image publishing configuration
+dockerConfig.mk

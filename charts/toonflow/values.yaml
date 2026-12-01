@@ -1,0 +1,34 @@
+image:
+  repository: toonflow/app
+  tag: latest
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+# Single process and single writer: replicas and Recreate strategy are fixed.
+persistence:
+  enabled: true
+  existingClaim: ""
+  # Empty uses the cluster default; "-" requests no storage class.
+  storageClass: ""
+  size: 20Gi
+  accessModes: [ReadWriteOnce]
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+resources:
+  requests: {cpu: 500m, memory: 1Gi}
+  limits: {memory: 4Gi}
+# Optional extra runtime variables; do not override TOONFLOW_DATA_DIR or port.
+extraEnv: []
+existingSecret: ""
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+  tls: []
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -31,3 +31,6 @@ Thumbs.db
 *.keychain-db
 .tmp/
 .claude
+
+# Local image publishing configuration
+/dockerConfig.mk
