@@ -7,6 +7,7 @@ HARBOR_REGISTRY ?= harbor.netnic.cn
 HARBOR_PROJECT ?= ai-hub
 IMAGE_TAG ?= $(shell git rev-parse --short=12 HEAD)
 PLATFORM ?= linux/amd64
+BUN_IMAGE ?= oven/bun:1.4.5
 
 APP_IMAGE ?= $(HARBOR_REGISTRY)/$(HARBOR_PROJECT)/toonflow
 
@@ -17,10 +18,11 @@ help:
 	  'make docker      构建并推送 Web/API 一体镜像' \
 	  '默认仓库：$(HARBOR_REGISTRY)/$(HARBOR_PROJECT)，平台：$(PLATFORM)' \
 	  '首次使用：创建 Harbor 项目，再执行 docker login $(HARBOR_REGISTRY)' \
+	  '基础镜像地址可通过 BUN_IMAGE 覆盖' \
 	  '可在 dockerConfig.mk 或命令行覆盖配置，例如 make docker IMAGE_TAG=v1.0.0'
 
 docker: dockerConfig
-	docker buildx build --platform "$(PLATFORM)" --file Dockerfile --tag "$(APP_IMAGE):$(IMAGE_TAG)" --push .
+	docker buildx build --platform "$(PLATFORM)" --file Dockerfile --build-arg "BUN_IMAGE=$(BUN_IMAGE)" --tag "$(APP_IMAGE):$(IMAGE_TAG)" --push .
 	@printf '%s\n' '已推送：$(APP_IMAGE):$(IMAGE_TAG)'
 
 # Validate the destination before starting a build or contacting the registry.

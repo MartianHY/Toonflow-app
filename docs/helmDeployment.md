@@ -33,6 +33,36 @@ PLATFORM = linux/amd64
 
 镜像平台须匹配节点架构。使用私有仓库时，在 `toonflow` 命名空间预先创建拉取 Secret，并通过 `imagePullSecrets` 引用。
 
+### Docker pull 成功，但 Buildx 拉取基础镜像超时
+
+当输出显示 `docker-container:multi-platform-builder` 时，构建使用的是独立的 BuildKit 容器，其缓存与 Docker Engine 的本地镜像存储独立。`docker pull oven/bun:1.4.5` 成功，不代表该 builder 能复用这个镜像；它仍可能访问 Docker Hub 拉取元数据并超时。参见 [Docker container driver](https://docs.docker.com/build/builders/drivers/docker-container/)。
+
+如果本机已经成功拉取 Bun 镜像，可以直接将其重新打标签并推送到普通的 Harbor `ai-hub` 项目，无需重新拉取：
+
+```bash
+docker login harbor.netnic.cn
+docker tag oven/bun:1.4.5 harbor.netnic.cn/ai-hub/bun:1.4.5
+docker push harbor.netnic.cn/ai-hub/bun:1.4.5
+```
+
+然后在项目根目录的 `dockerConfig.mk` 中添加（保留其他原有配置）：
+
+```makefile
+BUN_IMAGE = harbor.netnic.cn/ai-hub/bun:1.4.5
+```
+
+同步包含 `BUN_IMAGE` 支持的 Makefile 和 Dockerfile 后重新构建：
+
+```bash
+make docker IMAGE_TAG=20261201-1
+# 或单次指定，不修改本地配置：
+make docker IMAGE_TAG=20261201-1 BUN_IMAGE=harbor.netnic.cn/ai-hub/bun:1.4.5
+```
+
+这时基础镜像来自 Harbor，成品镜像仍推送到 `harbor.netnic.cn/ai-hub/toonflow:20261201-1`。默认 `BUN_IMAGE` 保持 `oven/bun:1.4.5`；直接使用 Docker 命令构建时可传入同名 `--build-arg`。同步的基础镜像平台须与 `PLATFORM` 一致。
+
+如果需要让独立 builder 使用 Docker Hub 镜像加速服务，须单独[配置 BuildKit registry mirror](https://docs.docker.com/build/buildkit/configure/#registry-mirror)，不能仅依赖 Docker daemon 的加速配置。基础镜像问题解决后，构建仍需访问 Debian 软件源和 Bun 包依赖源；从 Harbor 拉取基础镜像不代表完整离线构建。
+
 ## 2. 配置并安装
 
 在本地创建 `toonflowValues.yaml`（勿提交真实凭据）：

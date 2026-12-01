@@ -1,4 +1,6 @@
-FROM oven/bun:1.4.5
+ARG BUN_IMAGE=oven/bun:1.4.5
+
+FROM ${BUN_IMAGE}
 
 WORKDIR /app
 
