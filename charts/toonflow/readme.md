@@ -1,3 +1,3 @@
 # Toonflow Helm Chart
 
-完整的安装、参数、持久化、升级与排查步骤见[部署说明](../../docs/helmDeployment.md)。默认部署单副本服务及保留数据的 PVC，Ingress 按需开启。
+[部署命令](../../docs/helmDeployment.md)。复制 `valuesExample.yaml` 修改镜像标签和存储类，一条 Helm 命令部署；默认通过节点端口 30300 访问，无需 Ingress。模型供应商在页面设置中配置。

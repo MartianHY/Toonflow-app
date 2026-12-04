@@ -35,3 +35,6 @@ Thumbs.db
 
 # Local image publishing configuration
 dockerConfig.mk
+
+# Local deployment credentials
+valuesLocal.yaml

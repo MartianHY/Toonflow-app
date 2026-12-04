@@ -1,7 +1,10 @@
 image:
-  repository: toonflow/app
+  repository: harbor.netnic.cn/ai-hub/toonflow
   tag: latest
   pullPolicy: IfNotPresent
+service:
+  type: NodePort
+  nodePort: 30300
 imagePullSecrets: []
 # Single process and single writer: replicas and Recreate strategy are fixed.
 persistence:

@@ -1,0 +1,9 @@
+image:
+  tag: "20261201-2"
+imagePullSecrets:
+  - name: harbor-secret
+persistence:
+  storageClass: openebs-lvm
+  size: 20Gi
+service:
+  nodePort: 30300
